@@ -37,8 +37,9 @@ def stable(v):
     if isinstance(v, dict): return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + stable(v[k]) for k in sorted(v)) + '}'
     return json.dumps(v, ensure_ascii=False)
 def have(c):
-    f = os.path.join(ROOT, 'defs', '_have.json')
-    return os.path.exists(f) and (c['tool'] + '|' + stable(c['args'])) in set(json.load(open(f)))
+    """公開済みのデータ（docs/d/）に、この呼び出しの分がすでにあるか"""
+    import hashlib
+    return os.path.exists(os.path.join(ROOT, 'docs', 'd', hashlib.sha256((c['tool'] + '|' + stable(c['args'])).encode()).hexdigest()[:24] + '.enc'))
 
 def raw_name(tool, args):
     import hashlib

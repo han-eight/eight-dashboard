@@ -48,7 +48,7 @@ def main(paths):
                 if sig not in want: continue
                 got.add(sig)
             name = hashlib.sha1(json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
-            json.dump(dict(tool=tool, args=args, answer=ans), open(os.path.join(out, name + '.json'), 'w'), ensure_ascii=False); n += 1
+            json.dump(dict(tool=tool, args=args, at=__import__('datetime').datetime.now(__import__('datetime').timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), answer=ans), open(os.path.join(out, name + '.json'), 'w'), ensure_ascii=False); n += 1
     print('取り出した件数', n, '読めなかった件数', bad)
     if want is not None:
         print('読む予定', len(want), '件のうち', len(got), '件が取れました')
