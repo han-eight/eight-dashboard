@@ -1,0 +1,5 @@
+# 生のデータと読み取り先の定義は、GitHub に置かない（置くのは暗号化した docs/data.enc だけ）
+raw/
+defs/
+calls/
+.DS_Store

@@ -1,0 +1,281 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+/* 白いカードを薄い地の上に並べる。紺の帯にタブ、数字は太いゴシック、色は「目標の中＝緑／外＝赤」だけ */
+.ed{--ink:var(--color-fg);--sub:var(--color-fg-muted);--card:var(--color-bg);--line:var(--color-border-line);
+ --bg:color-mix(in srgb,var(--color-fg) 5%,var(--color-bg));--brand:#1f3a5f;--accent:#2f6db5;--pale:color-mix(in srgb,#2f6db5 28%,var(--color-bg));
+ --good:var(--color-ok);--mid:var(--color-warn);--bad:var(--color-bad);
+ --good-bg:color-mix(in srgb,var(--color-ok) 14%,var(--color-bg));--mid-bg:color-mix(in srgb,var(--color-warn) 16%,var(--color-bg));--bad-bg:color-mix(in srgb,var(--color-bad) 12%,var(--color-bg));
+ --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+ color:var(--ink);background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+ font-size:16px;line-height:1.6;font-variant-numeric:tabular-nums;max-width:1080px;margin:0 auto;padding:12px;border-radius:20px}
+.ed *{box-sizing:border-box}
+.ed p,.ed dl,.ed dd,.ed ul{margin:0}
+.ed h1{font-size:19px;font-weight:700;margin:0;color:#fff}
+.ed h2{font-size:18px;font-weight:700;margin:0;line-height:1.4}
+.ed h3{font-size:16px;font-weight:700;margin:0}
+.ed .ed-note{color:var(--sub);font-size:13px;line-height:1.6}
+.ed-num{font-weight:800;letter-spacing:-.01em}
+.ed-card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px 18px}
+.ed-top{background:var(--brand);border-radius:16px;padding:14px 14px 12px;display:grid;gap:12px}
+.ed-tabs{display:flex;gap:4px;background:rgba(0,0,0,.2);border-radius:12px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.ed-tabs::-webkit-scrollbar{display:none}
+.ed-tab{appearance:none;flex:1 0 auto;border:0;background:transparent;color:#fff;opacity:.85;font:inherit;font-weight:700;font-size:15px;padding:9px 14px;min-height:40px;border-radius:9px;white-space:nowrap;cursor:pointer}
+.ed-tab:hover{opacity:1}
+.ed-tab[aria-selected="true"]{background:#fff;color:var(--brand);opacity:1}
+.ed-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:14px 2px}
+.ed-ctl label{font-weight:600}
+.ed-bar{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:0 2px 14px}
+.ed-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ed-chip{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:15px;font-weight:700;border-radius:99px;padding:7px 15px;min-height:38px;cursor:pointer;white-space:nowrap}
+.ed-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.ed button:focus-visible,.ed summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ed section{display:grid;gap:12px}
+.ed section>*{min-width:0}
+.ed-hero{text-align:center;padding:22px 18px}
+.ed-lab{font-size:15px;font-weight:600;color:var(--sub)}
+.ed-figure{font-size:clamp(38px,9vw,60px);line-height:1.15;white-space:nowrap;margin:2px 0 14px!important}
+.ed-figure small{font-size:17px;font-weight:700;margin-left:4px}
+.ed-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ed-stats>div{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 8px;text-align:center;min-width:0}
+.ed-stats dt{color:var(--sub);font-size:13px;font-weight:600}
+.ed-stats dd{font-size:clamp(19px,3.4vw,26px);line-height:1.35;white-space:nowrap}
+.ed-track{height:12px;background:var(--line);position:relative;border-radius:99px}
+.ed-fill{height:100%;border-radius:99px;background:var(--accent);max-width:100%}
+.ed-fill[data-ok="1"]{background:var(--good)}
+.ed-mark{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink);opacity:.45}
+.ed-foot2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;color:var(--sub);font-size:14px;text-align:left}
+.ed-pill{display:inline-block;padding:3px 11px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap;background:var(--good-bg);color:var(--good)}
+.ed-pill[data-ng="1"]{background:var(--bad-bg);color:var(--bad)}
+.ed-head{display:flex;flex-wrap:wrap;gap:2px 16px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.ed-l{display:grid;grid-template-columns:minmax(110px,1.1fr) 116px minmax(90px,1.6fr) 100px 64px 64px 64px;gap:0 20px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.ed-l>*{text-align:right}.ed-l>*:first-child,.ed-l>.ed-lbar{text-align:left}
+.ed-lh{padding:0 0 8px;border-top:0;color:var(--sub);font-size:13px;font-weight:600}
+.ed-lh+.ed-l{border-top:0}
+.ed-l .ed-num{font-size:19px;line-height:1.3}
+.ed-l b{font-weight:700}
+.ed-l .ed-track{height:8px}
+.ed-l[data-sub="1"]{padding:8px 0;color:var(--sub);font-size:14px}
+.ed-l[data-sub="1"]>*:first-child{padding-left:1.2em}
+.ed-l[data-sub="1"] .ed-num{font-size:15px;font-weight:700}
+.ed-l i{display:none;font-style:normal;color:var(--sub);font-size:12px;margin-right:6px}
+.ed-ok{color:var(--good)}
+.ed-bad,.ed-l .ed-bad{color:var(--bad)}
+.ed-two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.ed-two>*{min-width:0}
+.ed-list{padding:0;list-style:none}
+.ed-list li{display:flex;justify-content:space-between;gap:10px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-weight:600}
+.ed-list li:first-child{border-top:0}
+.ed-list li .ed-note{margin-left:8px;font-weight:400}
+.ed-scroll{overflow-x:auto}
+.ed-tall{max-height:600px;overflow:auto}
+.ed-table{border-collapse:collapse;width:100%;font-size:15px}
+.ed-table th,.ed-table td{padding:10px 0 10px 18px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+.ed-table tr:last-child td{border-bottom:0}
+.ed-table th{color:var(--sub);font-size:13px;font-weight:600;position:sticky;top:0;background:var(--card);padding-top:2px;z-index:1}
+.ed-table th:first-child,.ed-table td:first-child{padding-left:0;text-align:left;font-weight:600}
+.ed-table .l{text-align:left}
+.ed-table .wrap{white-space:normal;min-width:9em}
+.ed-chart{min-height:240px;position:relative}
+.ed-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover,var(--card));border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:8px 12px;font-size:13px;white-space:nowrap;z-index:3}
+.ed-tick{font-size:12px;fill:var(--sub)}
+.ed-key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--sub);margin-top:6px}
+.ed-key i{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px}
+.ed-rank{display:inline-block;width:24px;height:24px;line-height:24px;text-align:center;border-radius:50%;font-size:13px;font-weight:700;background:var(--bg);color:var(--sub)}
+.ed-rank[data-r="A"]{background:var(--accent);color:#fff}
+.ed-rank[data-r="B"]{background:var(--pale);color:var(--ink)}
+.ed-share{display:inline-block;height:6px;background:var(--accent);vertical-align:middle;margin-right:10px;border-radius:99px}
+.ed-donut{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:center}
+.ed-donut svg{flex:0 0 auto;max-width:100%}
+.ed-dc1{font-size:13px;font-weight:600;fill:var(--sub)}
+.ed-dc2.ed-bad{fill:var(--bad)}
+.ed-dc2{font-size:22px;font-weight:800;fill:var(--ink)}
+.ed-dkey{flex:1 1 240px;max-width:440px;padding:0;list-style:none}
+.ed-dkey li{display:grid;grid-template-columns:14px minmax(0,1fr) auto minmax(3.2em,auto);gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.ed-dkey li:first-child{border-top:0}
+.ed-dkey i{width:12px;height:12px;border-radius:4px}
+.ed-dkey .n{font-weight:700}
+.ed-dkey .n small{display:block;font-weight:400;color:var(--sub);font-size:12px;line-height:1.3}
+.ed-dkey .v{color:var(--sub);font-size:14px;white-space:nowrap}
+.ed-dkey b{text-align:right;font-weight:800;font-size:17px}
+.ed-exp{border-top:1px solid var(--line)}
+.ed-exp summary,.ed-sub{display:grid;grid-template-columns:minmax(0,1fr) 124px 124px;gap:12px;align-items:baseline}
+.ed-exp summary{padding:12px 0;min-height:44px;cursor:pointer;list-style:none}
+.ed-exp summary::-webkit-details-marker{display:none}
+.ed-exp summary b{font-weight:700}
+.ed-exp summary>*,.ed-sub>*{text-align:right}.ed-exp summary>*:first-child,.ed-sub>*:first-child{text-align:left}
+.ed-exp summary>*:first-child::before{content:"▶";display:inline-block;width:1.6em;color:var(--sub);font-size:10px;vertical-align:middle}
+.ed-exp[open] summary>*:first-child::before{content:"▼"}
+.ed-sub{padding:5px 0;color:var(--sub);font-size:14px}
+.ed-exp .ed-sub>*:first-child{padding-left:1.4em}
+.ed-exp .ed-sub:last-child{padding-bottom:14px}
+.ed-minutes{display:grid;gap:12px}
+.ed-topic{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:16px 18px}
+.ed-topic p{white-space:pre-wrap;margin-top:6px!important;line-height:1.8}
+.ed-topic h3{color:var(--sub);font-size:14px}
+.ed-topic[data-top="1"]{border-left:5px solid var(--brand)}
+.ed-topic[data-top="1"] h3{color:var(--ink);font-size:17px}
+.ed p.ed-warn{background:var(--mid-bg);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.ed [hidden]{display:none!important}
+@media (max-width:820px){
+ .ed-stats{grid-template-columns:1fr 1fr}
+ .ed-lh{display:none}
+ .ed-l{grid-template-columns:1fr 1fr 1fr;gap:8px 14px;padding:16px 0}
+ .ed-l:nth-child(2){border-top:0;padding-top:2px}
+ .ed-l>*{text-align:left}
+ .ed-l i{display:block;margin:0}
+ .ed-l>*:nth-child(1){grid-column:1/-1;grid-row:1}.ed-l>*:nth-child(n+5){grid-row:4}.ed-l>*:nth-child(2){grid-column:1/3;grid-row:2}
+ .ed-l>*:nth-child(4){grid-column:3;grid-row:2;text-align:right}
+ .ed-l>*:nth-child(3){grid-column:1/-1;grid-row:3}
+ .ed-l .ed-num{font-size:24px}
+ .ed-l[data-sub="1"]>*:first-child{padding-left:0}
+ .ed-l[data-sub="1"] .ed-num{font-size:18px}
+}
+@media (max-width:520px){.ed{padding:8px;border-radius:14px}.ed-card{padding:16px 14px}.ed-exp summary,.ed-sub{grid-template-columns:minmax(0,1fr) 96px 96px;gap:8px}.ed-tab{padding:9px 12px}}
+@media print{.ed-tabs,.ed-chip{display:none}.ed-tall{max-height:none}}
+</style>
+
+<div class="ed">
+<header class="ed-top">
+  <h1 id="title">EIGHT 経営ダッシュボード</h1>
+<div class="ed-tabs" role="tablist">
+  <button class="ed-tab" role="tab" data-tab="gaiyo" aria-selected="true">全体</button>
+  <button class="ed-tab" role="tab" data-tab="uriage" aria-selected="false">売上</button>
+  <button class="ed-tab" role="tab" data-tab="genka" aria-selected="false">原価・人件費</button>
+  <button class="ed-tab" role="tab" data-tab="abc" aria-selected="false">商品ABC</button>
+  <button class="ed-tab" role="tab" data-tab="keihi" aria-selected="false">経費</button>
+  <button class="ed-tab" role="tab" data-tab="gijiroku" aria-selected="false">議事録</button>
+</div>
+</header>
+<div class="ed-ctl">
+  <label class="ed-note" id="month-box">見る月 <select class="dash-select" data-draw="month" aria-label="見る月"></select></label>
+  <label class="ed-note" id="emonth-box" hidden>見る月 <select class="dash-select" data-draw="emonth" aria-label="経費を見る月"></select></label>
+</div>
+<div class="ed-bar" id="store-bar" hidden>
+  <div class="ed-chips" role="group" aria-label="店舗">
+    <button class="ed-chip" data-store="全店" data-for="uriage genka keihi" aria-pressed="true">全店</button>
+    <button class="ed-chip" data-store="南大門" data-for="uriage genka keihi abc" aria-pressed="false">南大門</button>
+    <button class="ed-chip" data-store="帆立家" data-for="uriage genka keihi abc" aria-pressed="false">帆立家</button>
+    <button class="ed-chip" data-store="柿源" data-for="uriage genka keihi abc" aria-pressed="false">柿源</button>
+    <button class="ed-chip" data-store="ミルティーロ千歳" data-for="uriage genka keihi abc" aria-pressed="false">ミルティーロ千歳</button>
+    <button class="ed-chip" data-store="ミルティーロ新町" data-for="uriage genka keihi abc" aria-pressed="false">ミルティーロ新町</button>
+    <button class="ed-chip" data-store="ミルティーロ合計" data-for="uriage genka keihi" aria-pressed="false">ミルティーロ合計</button>
+  </div>
+</div>
+
+<p class="ed-warn" id="year-note" hidden>新しい年の「日商予実」タブがまだ無い店舗があるため、前の年の12月を表示しています。タブができると、自動で新しい月に切り替わります。</p>
+
+<section id="gaiyo">
+  <div class="ed-card ed-hero" id="hero" data-embeddable>
+    <p class="ed-lab"><span data-draw="lead-month">—</span>の全店売上（<span data-draw="lead-day">—</span>日まで・税抜）</p>
+    <p class="ed-figure ed-num"><span data-draw="lead-sales" data-source="kpi" data-where="store=全店" data-field="actual">—</span><small>円</small></p>
+    <div data-draw="hero-bar" data-source="kpi"></div>
+  </div>
+  <dl class="ed-stats">
+    <div><dt>予算ペースとの差</dt><dd class="ed-num" data-draw="lead-diff" data-source="kpi" data-where="store=全店" data-field="diff">—</dd></div>
+    <div><dt>着地見込み</dt><dd class="ed-num" data-draw="lead-landing" data-source="kpi" data-where="store=全店" data-field="landing">—</dd></div>
+    <div><dt>原価率</dt><dd class="ed-num" data-draw="lead-cost" data-source="kpi" data-where="store=全店" data-field="costRate">—</dd></div>
+    <div><dt>人件費率</dt><dd class="ed-num" data-draw="lead-labor" data-source="kpi" data-where="store=全店" data-field="laborRate">—</dd></div>
+  </dl>
+  <div class="ed-card" id="mix-card" data-embeddable>
+    <div class="ed-head"><h2 id="mix-h">売上の内訳</h2><p class="ed-note">店舗ごとの割合・税抜</p></div>
+    <div data-draw="mix" data-source="kpi"></div>
+  </div>
+  <div class="ed-card" id="stores">
+    <div class="ed-head"><h2 id="stores-h">店舗</h2><p class="ed-note">棒が今の売上、点線が今日までに届いていたい位置</p></div>
+    <div data-draw="ledger"></div>
+    <p class="ed-note" style="margin-top:10px">赤い数字は目標の外です。目標は原価率35%（ミルティーロ15%）、人件費率25%。原価率は税抜売上、人件費率は税込売上で割っています。</p>
+  </div>
+  <div class="ed-card" id="attention"><div class="ed-head"><h2 id="attention-h">先に見たいところ</h2><p class="ed-note">金額への影響が大きい順</p></div><ul class="ed-list" data-draw="attention"></ul><p class="ed-note" data-draw="attention-none"></p></div>
+</section>
+
+<section id="uriage" hidden>
+  <div class="ed-card" id="daily-card" data-embeddable>
+    <div class="ed-head"><h2 id="daily-h">日ごとの売上</h2><p class="ed-note"><span data-draw="s-name">—</span>・税抜</p></div>
+    <div class="ed-chart" data-draw="daily-chart" data-source="daily"></div>
+  </div>
+  <div class="ed-card" id="store-table-card">
+    <div class="ed-head"><h2 id="store-table-h">店舗くらべ</h2></div>
+    <div class="ed-scroll"><table class="ed-table" data-source="kpi" data-row-key="store">
+      <thead><tr><th data-field="store">店舗</th><th data-field="actual">売上</th><th data-field="budget">月予算</th><th data-field="diff">ペース差</th><th data-field="landing">着地見込み</th><th data-field="yoy">前年比</th><th data-field="stars">達成日数</th><th data-field="guests">客数</th><th data-field="unit">客単価</th></tr></thead>
+      <tbody data-draw="store-table"></tbody></table></div>
+    <p class="ed-note" style="margin-top:12px">着地見込みは、今までの予算達成のペースが月末まで続いた場合の計算です。前年比は去年の同じ日数までと比べています。</p>
+  </div>
+</section>
+
+<section id="genka" hidden>
+  <div class="ed-two">
+    <div class="ed-card" id="cost-card" data-embeddable><p class="ed-lab"><span data-draw="s-name">—</span>の原価率</p>
+      <p class="ed-num" style="font-size:42px;line-height:1.25" data-draw="cost-now">—</p>
+      <div class="ed-chart" data-draw="cost-chart" data-source="daily"></div></div>
+    <div class="ed-card" id="labor-card" data-embeddable><p class="ed-lab"><span data-draw="s-name">—</span>の人件費率</p>
+      <p class="ed-num" style="font-size:42px;line-height:1.25" data-draw="labor-now">—</p>
+      <div class="ed-chart" data-draw="labor-chart" data-source="daily"></div></div>
+  </div>
+  <p class="ed-note" style="margin:0 4px">どちらも月の累計、点線は目標です。月初はまとめて仕入れるので原価率が高く出ます（100%を上限に表示）。新町のジェラートは千歳で作るため、ミルティーロは「合計」で見ると実態に近くなります。</p>
+  <div class="ed-two">
+    <div class="ed-card" id="fl-card"><div class="ed-head"><h2 id="fl-h">店舗くらべ</h2></div>
+      <div class="ed-scroll"><table class="ed-table" data-source="kpi" data-row-key="store">
+      <thead><tr><th data-field="store">店舗</th><th data-field="costRate">原価率</th><th data-field="laborRate">人件費率</th><th data-field="cost">原価</th><th data-field="labor">人件費</th></tr></thead>
+      <tbody data-draw="fl-table"></tbody></table></div></div>
+    <div class="ed-card" id="sup-card"><div class="ed-head"><h2 id="sup-h">仕入れ先</h2><p class="ed-note"><span data-draw="s-name">—</span>・税抜</p></div>
+      <div class="ed-scroll ed-tall"><table class="ed-table" data-source="suppliers">
+      <thead><tr><th>仕入れ先</th><th>金額</th><th>割合</th></tr></thead>
+      <tbody data-draw="sup-table"></tbody></table></div></div>
+  </div>
+</section>
+
+<section id="abc" hidden>
+  <div class="ed-bar" style="margin-bottom:2px">
+    <div class="ed-chips" role="group" aria-label="ランクの決め方">
+      <button class="ed-chip" data-by="sales" aria-pressed="true">売上で見る</button>
+      <button class="ed-chip" data-by="qty" aria-pressed="false">出数で見る</button>
+    </div>
+    <div class="ed-chips" role="group" aria-label="ランクの絞り込み">
+      <button class="ed-chip" data-rank="" aria-pressed="true">全部</button>
+      <button class="ed-chip" data-rank="A" aria-pressed="false">A</button>
+      <button class="ed-chip" data-rank="B" aria-pressed="false">B</button>
+      <button class="ed-chip" data-rank="C" aria-pressed="false">C</button>
+    </div>
+  </div>
+  <div class="ed-card" id="abc-mix-card" data-embeddable>
+    <div class="ed-head"><h2 id="abc-mix-h">ランクごとの割合</h2><p class="ed-note"><span data-draw="abc-name">—</span></p></div>
+    <div data-draw="abc-sum" data-source="abc_rank"></div>
+  </div>
+  <div class="ed-card" id="abc-card">
+    <div class="ed-head"><h2 id="abc-h"><span data-draw="abc-name">—</span>の商品</h2><p class="ed-note">大きい順に足して70%までがA、90%までがB、残りがC</p></div>
+    <div class="ed-scroll ed-tall"><table class="ed-table" data-source="abc_rank">
+      <thead><tr><th>順位</th><th class="l">ランク</th><th class="l">商品</th><th>出数</th><th>売上（税込）</th><th>割合</th></tr></thead>
+      <tbody data-draw="abc-table"></tbody></table></div>
+    <p class="ed-note" style="margin-top:12px">0円の商品は外しています。ミルティーロはスクエアの分だけで、券売機の分は入っていません。</p>
+  </div>
+</section>
+
+<section id="keihi" hidden>
+  <p class="ed-warn" id="exp-nolabor" hidden>この店舗は、freeeで給料が入っていません。利益は実際より多く見えます。ミルティーロは「合計」で見てください。</p>
+  <div class="ed-card" id="hundred-card" data-embeddable>
+    <div class="ed-head"><h2 id="hundred-h">売上100円の使いみち</h2><p class="ed-note"><span data-draw="s-name">—</span>・<span data-draw="exp-month">—</span>・税抜（freee）</p></div>
+    <div data-draw="hundred" data-source="expenses"></div>
+  </div>
+  <div class="ed-card" id="exp-card">
+    <div class="ed-head"><h2 id="exp-h">経費の中身</h2><p class="ed-note">項目を押すと、電気・ガス・水道や支払先ごとの金額が開きます</p></div>
+    <div class="ed-sub ed-note"><span>項目</span><span>金額</span><span>前の月との差</span></div>
+    <div data-draw="exp-list" data-source="expenses"></div>
+  </div>
+</section>
+
+<section id="gijiroku" hidden>
+  <div class="ed-bar" style="margin-bottom:2px">
+    <div class="ed-chips" role="group" aria-label="会議">
+      <button class="ed-chip" data-mtg="店長会議" aria-pressed="true">店長会議</button>
+      <button class="ed-chip" data-mtg="南大門" aria-pressed="false">南大門 幹部会</button>
+      <button class="ed-chip" data-mtg="帆立家" aria-pressed="false">帆立家 幹部会</button>
+      <button class="ed-chip" data-mtg="柿源" aria-pressed="false">柿源 幹部会</button>
+    </div>
+    <label class="ed-note">日付 <select class="dash-select" data-draw="mdate" aria-label="会議の日付"></select></label>
+  </div>
+  <div class="ed-minutes" id="minutes-card" data-draw="minutes" data-source="minutes"></div>
+</section>
+</div>
+
+<script src="app.js"></script>
