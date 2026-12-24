@@ -31,14 +31,26 @@ def plan(months, emonths):
                 calls.setdefault(key(s['tool'], a), dict(connector=s['connector'], tool=s['tool'], args=a))
     return defs, calls
 
+def raw_name(tool, args):
+    import hashlib
+    return hashlib.sha1(json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
+
 if __name__ == '__main__':
-    months, emonths = sys.argv[1].split(','), sys.argv[2].split(',')
+    import datetime, shutil
+    if sys.argv[1] == '--daily':
+        # 日本時間の「昨日」が入る月と、その前の月の経費だけを読み直す。去年のシートは一度取れていれば読み直さない
+        d = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9) - datetime.timedelta(days=1)
+        now = f"{d.year}-{d.month:02d}"; months, emonths = [now], [ym_add(now, -1)]
+    else:
+        months, emonths = sys.argv[1].split(','), sys.argv[2].split(',')
     defs, calls = plan(months, emonths)
+    out = os.path.join(ROOT, 'calls'); shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
     groups = {}
     for c in calls.values():
         r = c['args'].get('range', '')
+        if sys.argv[1] == '--daily' and '日商予実' + str(int(months[0][:4]) - 1) in r and os.path.exists(os.path.join(ROOT, 'raw', raw_name(c['tool'], c['args']) + '.json')): continue
         g = 'freee' if c['connector'] == 'freee' else 'square' if c['connector'] == 'Square' else 'sheets_big' if '日商予実' in r else 'sheets_other'
         groups.setdefault(g, []).append(c)
     for g, L in groups.items():
-        json.dump(L, open(os.path.join(ROOT, 'calls', g + '.json'), 'w'), ensure_ascii=False, indent=1)
+        json.dump(L, open(os.path.join(out, g + '.json'), 'w'), ensure_ascii=False, indent=1)
         print(g, len(L))

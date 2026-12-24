@@ -10,6 +10,16 @@ def text_of(c):
 
 def main(paths):
     out = os.path.join(ROOT, 'raw'); os.makedirs(out, exist_ok=True); n = bad = 0
+    want = None
+    if paths and paths[0] == '--recent':
+        # 直近 N 分に動いた作業記録をすべて見て、calls/ に並んだ呼び出しの返事だけを拾う
+        import glob, time
+        lim = time.time() - int(paths[1]) * 60
+        paths = sorted((p for p in glob.glob(os.path.expanduser('~/.claude/projects/**/*.jsonl'), recursive=True) if os.path.getmtime(p) >= lim), key=os.path.getmtime)
+        want = set()
+        for f in glob.glob(os.path.join(ROOT, 'calls', '*.json')):
+            for c in json.load(open(f)): want.add(json.dumps([c['tool'], c['args']], sort_keys=True, ensure_ascii=False))
+    got = set()
     for p in paths:
         uses, res = {}, {}
         for l in open(p):
@@ -28,11 +38,20 @@ def main(paths):
             t = res.get(i, ''); f = os.path.join(big, i + '.txt')
             if os.path.exists(f): t = open(f).read()
             try: ans = json.loads(t[t.index('{'):t.rindex('}') + 1])
-            except Exception: bad += 1; print('読めない返事:', tool, json.dumps(args, ensure_ascii=False)[:100], '|', t[:120].replace('\n', ' ')); continue
+            except Exception:
+                if want is not None and json.dumps([tool, {k: v for k, v in args.items() if k != 'characterization'}], sort_keys=True, ensure_ascii=False) not in want: continue
+                bad += 1; print('読めない返事:', tool, json.dumps(args, ensure_ascii=False)[:100], '|', t[:120].replace('\n', ' ')); continue
             args = {k: v for k, v in args.items() if k != 'characterization'}
             if isinstance(args.get('query'), str): args['query'] = json.loads(args['query'])
+            sig = json.dumps([tool, args], sort_keys=True, ensure_ascii=False)
+            if want is not None:
+                if sig not in want: continue
+                got.add(sig)
             name = hashlib.sha1(json.dumps([tool, args], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:16]
             json.dump(dict(tool=tool, args=args, answer=ans), open(os.path.join(out, name + '.json'), 'w'), ensure_ascii=False); n += 1
     print('取り出した件数', n, '読めなかった件数', bad)
+    if want is not None:
+        print('読む予定', len(want), '件のうち', len(got), '件が取れました')
+        if len(got) * 2 < len(want): sys.exit('取れた件数が半分に届かないので、公開は行いません')
 
 if __name__ == '__main__': main(sys.argv[1:])
