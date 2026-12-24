@@ -21,15 +21,24 @@ def key(tool, args):
     return tool + '|' + json.dumps(args, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 
 def plan(months, emonths):
-    defs = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(os.path.join(ROOT, 'defs', '*.json')))}
+    defs = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(os.path.join(ROOT, 'defs', '*.json'))) if not os.path.basename(f).startswith('_')}
     calls = {}
     for m in months:
         for em in emonths:
             p = {**month_vals(m), **exp_vals(em)}
             for i, d in defs.items():
                 s = d['source']; a = fill(s['args'], p)
-                calls.setdefault(key(s['tool'], a), dict(connector=s['connector'], tool=s['tool'], args=a))
+                calls.setdefault(key(s['tool'], a), dict(connector=s.get('connector') or {'get_values': 'Google Sheets', 'freee_api_get': 'freee', 'make_api_request_read': 'Square'}[s['tool']], tool=s['tool'], args=a))
     return defs, calls
+
+def stable(v):
+    """web/dash.js・tools/build.mjs の stable と同じ並べ方（データの名前に使う）"""
+    if isinstance(v, list): return '[' + ','.join(stable(x) for x in v) + ']'
+    if isinstance(v, dict): return '{' + ','.join(json.dumps(k, ensure_ascii=False) + ':' + stable(v[k]) for k in sorted(v)) + '}'
+    return json.dumps(v, ensure_ascii=False)
+def have(c):
+    f = os.path.join(ROOT, 'defs', '_have.json')
+    return os.path.exists(f) and (c['tool'] + '|' + stable(c['args'])) in set(json.load(open(f)))
 
 def raw_name(tool, args):
     import hashlib
@@ -48,7 +57,7 @@ if __name__ == '__main__':
     groups = {}
     for c in calls.values():
         r = c['args'].get('range', '')
-        if sys.argv[1] == '--daily' and '日商予実' + str(int(months[0][:4]) - 1) in r and os.path.exists(os.path.join(ROOT, 'raw', raw_name(c['tool'], c['args']) + '.json')): continue
+        if sys.argv[1] == '--daily' and '日商予実' + str(int(months[0][:4]) - 1) in r and (os.path.exists(os.path.join(ROOT, 'raw', raw_name(c['tool'], c['args']) + '.json')) or have(c)): continue
         g = 'freee' if c['connector'] == 'freee' else 'square' if c['connector'] == 'Square' else 'sheets_big' if '日商予実' in r else 'sheets_other'
         groups.setdefault(g, []).append(c)
     for g, L in groups.items():
